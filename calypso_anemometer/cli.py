@@ -74,7 +74,14 @@ compass_option = click.option(
 )
 subscribe_option = click.option("--subscribe", is_flag=True, required=False, help="Continuously receive readings")
 target_option = click.option("--target", type=str, required=False, help="Submit telemetry data to target")
-
+calibration_option = click.option(
+    "--calibration",
+    envvar="CALYPSO_CALIBRATION",
+    type=int,
+    required=False,
+    default=0,
+    help="Calibration for wind direction in degrees. Default: 0",
+)
 
 @click.command()
 @ble_adapter_option
@@ -177,6 +184,7 @@ async def set_option(
 @target_option
 @rate_option
 @compass_option
+@calibration_option
 @click.pass_context
 @make_sync
 async def read(
@@ -189,6 +197,7 @@ async def read(
     target: t.Optional[str] = None,
     rate: t.Optional[CalypsoDeviceDataRate] = None,
     compass: t.Optional[CalypsoDeviceCompassStatus] = None,
+    calibration: t.Optional[int] = 0,
 ):
     quiet = ctx.parent.params.get("quiet")
     settings = Settings(
@@ -196,6 +205,7 @@ async def read(
         ble_address=ble_address,
         ble_discovery_timeout=ble_discovery_timeout,
         ble_connect_timeout=ble_connect_timeout,
+        calibration=calibration,
     )
     handler = await handler_factory(subscribe=subscribe, target=target, rate=rate, compass=compass, quiet=quiet)
     await run_engine(workhorse=CalypsoDeviceApi, settings=settings, handler=handler)

@@ -55,12 +55,12 @@ class TelemetryAdapter:
                 host=host, port=int(port), protocol=NetworkProtocol.UDP, mode=NetworkProtocolMode.BROADCAST
             )
 
-    def submit(self, reading: CalypsoReading):
+    def submit(self, reading: CalypsoReading, compass : bool=True):
         if self.handler is None:
             raise KeyError("No telemetry handler established")
         if self.protocol == TelemetryProtocol.UDP_SIGNALK_DELTA:
             # TODO: Parameterize `source` and `location`.
-            bucket = SignalKDeltaMessage(source="Calypso UP10", location="Mast")
+            bucket = SignalKDeltaMessage(source="Calypso UP10", location="Mast", compass=compass)
             bucket.set_reading(reading)
             self.handler.send(bucket.render())
             return bucket

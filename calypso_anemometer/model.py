@@ -18,6 +18,7 @@ class Settings:
     ble_address: Optional[str] = None
     ble_discovery_timeout: Optional[float] = 10.0
     ble_connect_timeout: Optional[float] = 10.0
+    calibration: Optional[int] = 0
 
 
 @dataclasses.dataclass
@@ -100,7 +101,7 @@ class CalypsoReading:
     heading: int
 
     @classmethod
-    def from_buffer(cls, buffer: bytearray):
+    def from_buffer(cls, buffer: bytearray, calibration: int = 0):
         """
         Decoding cheat sheet by Fabian Tollenaar.
         https://github.com/decipherindustries/signalk-calypso-ultrasonic/blob/master/DECODE
@@ -139,7 +140,7 @@ class CalypsoReading:
         # Apply adjustments.
         return cls(
             wind_speed=wind_speed / 100.0,
-            wind_direction=wind_direction,
+            wind_direction=(wind_direction + calibration) % 360,
             battery_level=battery_level * 10,
             temperature=temperature - 100,
             roll=roll - 90,

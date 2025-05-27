@@ -39,7 +39,7 @@ def calypso_signalk_telemetry_demo(host="localhost", port=4123):
 
     # Submit telemetry message to SignalK.
     telemetry = NetworkTelemetry(host=host, port=port, protocol=NetworkProtocol.UDP)
-    msg = SignalKDeltaMessage(source="Calypso UP10", location="Mast")
+    msg = SignalKDeltaMessage(source="Calypso UP10", location="Mast", compass=True)
     msg.set_reading(reading)
     telemetry.send(msg.render())
 

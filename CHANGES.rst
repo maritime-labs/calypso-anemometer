@@ -5,7 +5,10 @@ calypso-anemometer changelog
 
 in progress
 ===========
-
+ - Added calibration option to apply an offset to the wind direction
+ - SignalK telemetry: Use header to convert wind direction to wind angle
+ - SignalK telemetry: Use name and location to make a default segment in the electrical paths
+ - SignalK telemetry: Inclusion of attitude values is now conditional on compass
 
 2023-02-24 0.6.0
 ================

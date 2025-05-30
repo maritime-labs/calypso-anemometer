@@ -37,7 +37,7 @@ class SignalKDeltaMessage:
 
     def __post_init__(self):
         if self.address is None:
-            self.address = f"{SignalKDeltaMessage.toSegment(self.source)}:{SignalKDeltaMessage.toSegment(self.location)}"
+            self.address = f"{SignalKDeltaMessage.toSegment(self.source)}_{SignalKDeltaMessage.toSegment(self.location)}"
 
     def set_reading(self, reading: CalypsoReading):
         """

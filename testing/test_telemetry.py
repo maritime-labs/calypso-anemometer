@@ -14,7 +14,7 @@ from testing.data import dummy_reading
 
 
 def test_telemetry_signalk_message():
-    bucket = SignalKDeltaMessage(source="Calypso UP10", location="Mast")
+    bucket = SignalKDeltaMessage(source="Calypso UP10", location="Mast", compass=True)
     bucket.set_reading(dummy_reading)
     assert bucket.asdict() == {
         "updates": [

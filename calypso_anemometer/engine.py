@@ -62,7 +62,7 @@ async def handler_factory(
         if not quiet:
             reading.dump()
         if telemetry is not None:
-            telemetry.submit(reading)
+            telemetry.submit(reading, compass)
         if message_counter % message_counter_log_each == 0:
             logger.info(f"Processed readings: {message_counter}")
 

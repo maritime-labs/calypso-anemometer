@@ -224,7 +224,7 @@ class CalypsoDeviceApi:
     async def get_reading(self):
         logger.info("Requesting reading")
         data: bytearray = await self.client.read_gatt_char(CalypsoDeviceReadingCharacteristic.data.value.uuid)
-        reading = self.decode_reading(data)
+        reading = self.decode_reading(data, calibration=self.settings.calibration)
         self.on_reading(reading)
         return reading
 
@@ -233,7 +233,7 @@ class CalypsoDeviceApi:
         callback = callback or self.on_reading
 
         async def handler(sender: int, data: bytearray):
-            reading = self.decode_reading(data, sender=sender)
+            reading = self.decode_reading(data, sender=sender, calibration=self.settings.calibration)
             callback(reading)
 
         await self.client.start_notify(CalypsoDeviceReadingCharacteristic.data.value.uuid, handler)
@@ -243,10 +243,10 @@ class CalypsoDeviceApi:
         await self.client.stop_notify(CalypsoDeviceReadingCharacteristic.data.value.uuid)
 
     @staticmethod
-    def decode_reading(data: bytearray, sender: Optional[int] = None):
+    def decode_reading(data: bytearray, sender: Optional[int] = None, calibration: int = 0):
         logger.debug(f"Received buffer:  {data}")
         try:
-            reading = CalypsoReading.from_buffer(data)
+            reading = CalypsoReading.from_buffer(data, calibration)
         except Exception as ex:
             msg = f"Decoding reading failed. Reason: {ex}. Data: {data}"
             logger.exception(msg)

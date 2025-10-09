@@ -5,6 +5,7 @@ import dataclasses
 import json
 import logging
 import typing as t
+import re
 
 from calypso_anemometer.core import CalypsoDeviceApi
 from calypso_anemometer.model import CalypsoReading
@@ -30,6 +31,8 @@ class SignalKDeltaItem:
 class SignalKDeltaMessage:
     source: str
     location: str
+    address: t.Optional[str] = None  # ← default is None, so it can be passed or computed
+    compass: t.Optional[bool] = True
     items: t.Optional[t.List[SignalKDeltaItem]] = None
 
     def set_reading(self, reading: CalypsoReading):
@@ -41,19 +44,24 @@ class SignalKDeltaMessage:
         [1] https://github.com/maritime-labs/signalk-calypso-ultrasonic/blob/1.0.18/lib/calypso-ultrasonic.js#L446-L472
         """
         reading = reading.adjusted()
+        wind_angle = ((reading.wind_direction - reading.heading + 180) % 360) - 180
+
         self.items = [
             SignalKDeltaItem(path="environment.outside.temperature", value=celsius2kelvin(reading.temperature)),
-            SignalKDeltaItem(path="environment.wind.angleApparent", value=deg2rad(reading.wind_direction)),
+            SignalKDeltaItem(path="environment.wind.angleApparent", value=deg2rad(wind_angle)),
             SignalKDeltaItem(path="environment.wind.speedApparent", value=reading.wind_speed),
-            SignalKDeltaItem(path="navigation.attitude.roll", value=deg2rad(reading.roll)),
-            SignalKDeltaItem(path="navigation.attitude.pitch", value=deg2rad(reading.pitch)),
-            SignalKDeltaItem(path="navigation.attitude.yaw", value=deg2rad(reading.heading)),
-            SignalKDeltaItem(path="navigation.headingMagnetic", value=deg2rad(reading.heading)),
-            # TODO: Improve `path` naming.
+            *(
+                [
+                    SignalKDeltaItem(path="navigation.attitude.roll", value=deg2rad(reading.roll)),
+                    SignalKDeltaItem(path="navigation.attitude.pitch", value=deg2rad(reading.pitch)),
+                    SignalKDeltaItem(path="navigation.attitude.yaw", value=deg2rad(reading.heading)),
+                    SignalKDeltaItem(path="navigation.headingMagnetic", value=deg2rad(reading.heading)),
+                ] if self.compass else []
+            ),
             SignalKDeltaItem(path="electrical.batteries.99.name", value=self.source),
             SignalKDeltaItem(path="electrical.batteries.99.location", value=self.location),
             SignalKDeltaItem(
-                path="electrical.batteries.99.capacity.stateOfCharge", value=round(reading.battery_level / 100, 2)
+                path=f"electrical.batteries.99.capacity.stateOfCharge", value=round(reading.battery_level / 100, 2)
             ),
         ]
 

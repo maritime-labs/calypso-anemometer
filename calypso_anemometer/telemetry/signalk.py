@@ -35,10 +35,6 @@ class SignalKDeltaMessage:
     compass: t.Optional[bool] = True
     items: t.Optional[t.List[SignalKDeltaItem]] = None
 
-    def __post_init__(self):
-        if self.address is None:
-            self.address = f"{SignalKDeltaMessage.toSegment(self.source)}_{SignalKDeltaMessage.toSegment(self.location)}"
-
     def set_reading(self, reading: CalypsoReading):
         """
         Derive SignalK Delta Format update items from measurement reading.
@@ -62,20 +58,12 @@ class SignalKDeltaMessage:
                     SignalKDeltaItem(path="navigation.headingMagnetic", value=deg2rad(reading.heading)),
                 ] if self.compass else []
             ),
-            SignalKDeltaItem(path=f"electrical.batteries.{self.address}.name", value=self.source),
-            SignalKDeltaItem(path=f"electrical.batteries.{self.address}.location", value=self.location),
+            SignalKDeltaItem(path="electrical.batteries.99.name", value=self.source),
+            SignalKDeltaItem(path="electrical.batteries.99.location", value=self.location),
             SignalKDeltaItem(
-                path=f"electrical.batteries.{self.address}.capacity.stateOfCharge", value=round(reading.battery_level / 100, 2)
+                path=f"electrical.batteries.99.capacity.stateOfCharge", value=round(reading.battery_level / 100, 2)
             ),
         ]
-
-
-    @staticmethod
-    def toSegment(name: str) -> str:
-        name = name.strip().lower()
-        name = re.sub(r"[ /]", "-", name)
-        name = re.sub(r"[^a-z0-9_.-]", "", name)
-        return name
 
     def asdict(self):
         """
@@ -100,4 +88,3 @@ class SignalKDeltaMessage:
 
     def render(self):
         return json.dumps(self.asdict())
-

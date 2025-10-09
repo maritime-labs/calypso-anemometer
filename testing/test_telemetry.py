@@ -28,9 +28,9 @@ def test_telemetry_signalk_message():
                     {"path": "navigation.attitude.pitch", "value": -1.0471975511965976},
                     {"path": "navigation.attitude.yaw", "value": 4.101523742186674},
                     {"path": "navigation.headingMagnetic", "value": 4.101523742186674},
-                    {"path": "electrical.batteries.calypso-up10:mast.name", "value": "Calypso UP10"},
-                    {"path": "electrical.batteries.calypso-up10:mast.location", "value": "Mast"},
-                    {"path": "electrical.batteries.calypso-up10:mast.capacity.stateOfCharge", "value": 0.9},
+                    {"path": "electrical.batteries.99.name", "value": "Calypso UP10"},
+                    {"path": "electrical.batteries.99.location", "value": "Mast"},
+                    {"path": "electrical.batteries.99.capacity.stateOfCharge", "value": 0.9},
                 ],
             }
         ]

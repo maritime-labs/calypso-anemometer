@@ -8,6 +8,7 @@ import functools
 import json
 import logging
 import math
+import signal
 import sys
 import typing as t
 
@@ -28,7 +29,35 @@ def make_sync(func):
 
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        return asyncio.run(func(*args, **kwargs))
+        async def run():
+            loop = asyncio.get_running_loop()
+            task = asyncio.current_task()
+            terminated = False
+            previous_handler = signal.getsignal(signal.SIGTERM)
+
+            def terminate():
+                nonlocal terminated
+                if not terminated:
+                    terminated = True
+                    task.cancel()
+
+            try:
+                loop.add_signal_handler(signal.SIGTERM, terminate)
+            except (NotImplementedError, RuntimeError):
+                # Signal handlers are unavailable on Windows or outside the main thread.
+                return await func(*args, **kwargs)
+
+            try:
+                return await func(*args, **kwargs)
+            except asyncio.CancelledError:
+                if terminated:
+                    raise SystemExit(128 + signal.SIGTERM) from None
+                raise
+            finally:
+                loop.remove_signal_handler(signal.SIGTERM)
+                signal.signal(signal.SIGTERM, previous_handler)
+
+        return asyncio.run(run())
 
     return wrapper
 
